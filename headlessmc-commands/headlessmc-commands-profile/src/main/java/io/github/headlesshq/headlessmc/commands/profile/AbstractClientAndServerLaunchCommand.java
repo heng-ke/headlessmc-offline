@@ -52,6 +52,12 @@ public abstract class AbstractClientAndServerLaunchCommand extends AbstractServe
     @CommandLine.Option(names = {"--offline"}, description = "Launches with an offline account.")
     private boolean offline = false;
 
+    @CommandLine.Option(
+        names = {"--username"},
+        description = "Name of the offline account to launch with. Implies offline mode."
+    )
+    private @Nullable String username;
+
     @CommandLine.Option(names = {"--server"}, description = "Joins a server immediately after launching the game")
     private @Nullable String server;
 
@@ -195,6 +201,9 @@ public abstract class AbstractClientAndServerLaunchCommand extends AbstractServe
     private List<String> resolvePatchers(Profile profile, boolean headless) {
         List<String> patchers = new ArrayList<>(this.getPatchers() == null ? List.of() : this.getPatchers());
         patchers.add(Patcher.LOG4J);
+        if (username != null) {
+            patchers.add(Patcher.NO_AUTH);
+        }
         if (headless) {
             patchers.add(Patcher.LWJGL);
             patchers.add(Patcher.PAULSCODE);
@@ -229,6 +238,11 @@ public abstract class AbstractClientAndServerLaunchCommand extends AbstractServe
         Optional<Account> account = lastUsedAccountService.getLastUsedAccount();
         if (isDryRun()) {
             return account.orElseGet(Account::defaultOfflineAccount);
+        }
+
+        String name = this.username;
+        if (name != null && !name.isBlank()) {
+            return Account.offlineAccount(name);
         }
 
         if (account.isPresent()) {

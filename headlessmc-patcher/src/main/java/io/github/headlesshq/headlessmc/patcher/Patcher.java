@@ -27,6 +27,10 @@ public interface Patcher extends Comparable<Patcher> {
      * The {@link #name()} of the patcher that patches the paulscode sound system of old Minecraft versions.
      */
     String PAULSCODE = "paulscode";
+    /**
+     * The {@link #name()} of the patcher that patches authlib so offline accounts can join servers.
+     */
+    String NO_AUTH = "noauth";
 
     /**
      * Runs this patcher on the given {@link PatchContext}.

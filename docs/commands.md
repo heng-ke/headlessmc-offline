@@ -25,7 +25,7 @@ Commands:
 
 ```
 > launch -h
-Usage: headlessmc launch [-hV] [--dry-run] [-eula] [-lwjgl] [--no-backup] [--offline] [-g=<gameArgs>] [-j=<jvmArgs>] [--mc=<mc>] [--packwiz=<packwiz>] [-res=<resolution>]
+Usage: headlessmc launch [-hV] [--dry-run] [-eula] [-lwjgl] [--no-backup] [--offline] [-g=<gameArgs>] [-j=<jvmArgs>] [--mc=<mc>] [--packwiz=<packwiz>] [-res=<resolution>] [--username=<username>]
                          [-ret=<retries>] [--server=<server>] [-t=<target>] [--patchers=<patchers>[,<patchers>...]]... [profile...]
 Launches the game.
       [profile...]           The profile to launch, or what to launch, e.g. 'fabric 1.21.1'.
@@ -39,6 +39,7 @@ Launches the game.
       --mc=<mc>              The Minecraft directory to launch from and to install missing versions into, if there are multiple (hmc.files.mc-dirs).
       --no-backup            Does not back up the profile before launching, see hmc.backup.auto.
       --offline              Launches with an offline account.
+      --username=<username>  Name of the offline account to launch with. Implies offline mode.
       --packwiz=<packwiz>    Path to a pack.toml packwiz modpack file, or a directory containing one, to launch. The same as '--target packwiz <path>': the pack decides which
                                version is launched, the other arguments are not a profile or a version then, but [client|server] [loader] of the pack.
       --patchers=<patchers>[,<patchers>...]
