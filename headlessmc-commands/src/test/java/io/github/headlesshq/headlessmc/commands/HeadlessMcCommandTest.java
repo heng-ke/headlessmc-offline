@@ -14,6 +14,8 @@ import picocli.CommandLine;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.Supplier;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -49,11 +51,16 @@ public class HeadlessMcCommandTest {
 
     @SuppressWarnings("unchecked")
     private HeadlessMcCommand command() {
+        return command(() -> new CommandLine(new Root()).addSubcommand(new Launch()));
+    }
+
+    @SuppressWarnings("unchecked")
+    private HeadlessMcCommand command(Supplier<CommandLine> commandLineSupplier) {
         UpdaterConfig config = Mockito.mock(UpdaterConfig.class);
         Holder<UpdaterConfig> holder = () -> config;
         UpdateNotifier notifier = new UpdateNotifier(Mockito.mock(Instance.class), holder, console);
         return new HeadlessMcCommand(
-            () -> new CommandLine(new Root()).addSubcommand(new Launch()),
+            commandLineSupplier::get,
             new ConsoleCachingService(),
             line -> line.isBlank() ? new String[0] : line.trim().split(" "),
             console,
@@ -68,6 +75,21 @@ public class HeadlessMcCommandTest {
             .addInput("launch 1.20.1");
 
         assertEquals(0, command().call());
+        assertEquals(List.of("1.21.5 (dry run)", "1.21.5"), executed);
+    }
+
+    @Test
+    void shellCreatesTheCommandLineOnlyOnce() {
+        AtomicInteger creations = new AtomicInteger();
+        console.addInput("launch --dry-run 1.21.5")
+            .addInput("launch 1.21.5");
+
+        assertEquals(0, command(() -> {
+            creations.incrementAndGet();
+            return new CommandLine(new Root()).addSubcommand(new Launch());
+        }).call());
+        assertEquals(1, creations.get());
+        // The second launch did not pass --dry-run, so the reused model reset the option.
         assertEquals(List.of("1.21.5 (dry run)", "1.21.5"), executed);
     }
 

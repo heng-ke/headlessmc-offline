@@ -24,6 +24,7 @@ import jakarta.enterprise.context.Dependent;
 import jakarta.inject.Inject;
 import jakarta.inject.Named;
 import jakarta.inject.Provider;
+import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
@@ -68,6 +69,16 @@ public class HeadlessMcCommand implements Callable<Integer> {
     private final ArgSplitter argSplitter;
     private final Console console;
     private final UpdateNotifier updateNotifier;
+    /**
+     * The command line of this shell session.
+     * Rebuilding it for every command would create a new picocli model (all subcommands and options)
+     * per command, and as the factory is a dependent bean those models are retained until shutdown,
+     * growing the heap by a few megabytes per command.
+     * Picocli resets option and parameter values to their defaults on every parse, so the same instance can be reused.
+     */
+    @Getter(AccessLevel.NONE)
+    @Setter(AccessLevel.NONE)
+    private @Nullable CommandLine shellCommandLine;
 
     @Override
     public Integer call() {
@@ -144,9 +155,12 @@ public class HeadlessMcCommand implements Callable<Integer> {
     }
 
     private CommandLine commandLine() {
-        CommandLine commandLine = commandLineProvider.get();
-        commandLine.addSubcommand(ExitCommand.class);
-        return commandLine;
+        if (shellCommandLine == null) {
+            shellCommandLine = commandLineProvider.get();
+            shellCommandLine.addSubcommand(ExitCommand.class);
+        }
+
+        return shellCommandLine;
     }
 
     private String readLine(Console console) {
