@@ -36,6 +36,9 @@ nb-configuration.xml
 # Local environment
 .env
 
+# WorkBuddy workspace data
+.workbuddy/
+
 # Plugin directory
 /.quarkus/cli/plugins/
 # TLS Certificates
@@ -44,8 +47,11 @@ nb-configuration.xml
 discoclient.properties
 *.tar.gz
 
-HeadlessMC
-HeadlessMc
+# Local release output
+/dist/
+
+/HeadlessMC
+/HeadlessMc
 *.hprof
 *.log
 .claude
